@@ -1,6 +1,29 @@
+<div align="center">
+
 # YouTubeLive
 
+### Zero-Quota YouTube Live Detection · Streamer GUI · LuckPerms & TAB Integration
+
 A lightweight, production-ready **Paper 26.2 & Paper 26.3** plugin for automatic YouTube live-stream detection, clickable chat announcements, a paginated streamer GUI, and **LuckPerms + PlaceholderAPI (TAB)** integration — compiled into a single `.jar` using pure Paper & Adventure APIs (no NMS, no `CraftBukkit`, no reflection).
+
+[![Maven build](https://github.com/Pranjal3125/YouTubeLive/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Pranjal3125/YouTubeLive/actions/workflows/build.yml)
+![Java](https://img.shields.io/badge/Java-25-orange?logo=openjdk)
+![Platform](https://img.shields.io/badge/Platform-Paper%2026.2%20%7C%2026.3-313131?logo=minecraft)
+![Build](https://img.shields.io/badge/CI-GitHub%20Actions-blue?logo=githubactions)
+
+[Source](https://github.com/Pranjal3125/YouTubeLive) · [Issues](https://github.com/Pranjal3125/YouTubeLive/issues) · [Actions](https://github.com/Pranjal3125/YouTubeLive/actions/workflows/build.yml)
+
+</div>
+
+---
+
+## Contents
+
+- [Compatibility](#compatibility)
+- [Features](#features)
+- [Commands & Permissions](#commands--permissions)
+- [Building](#building)
+- [LuckPerms & TAB Setup](#luckperms--tab-setup)
 
 ## Compatibility
 - **Server:** Paper **26.2** and **26.3** (`api-version: '26.2'`)

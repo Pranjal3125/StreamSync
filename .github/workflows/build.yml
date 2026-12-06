@@ -1,0 +1,55 @@
+name: Maven build
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: youtubelive-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Build plugin
+        run: mvn --batch-mode --no-transfer-progress clean package
+
+      - name: Verify plugin JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          jars=(target/YouTubeLive-*.jar)
+          if (( ${#jars[@]} == 0 )); then
+            echo "No YouTubeLive JAR was produced."
+            exit 1
+          fi
+          jar_file="${jars[0]}"
+          jar tf "$jar_file" | grep -Fxq 'plugin.yml'
+          jar tf "$jar_file" | grep -Fxq 'dev/youtubelive/YouTubeLivePlugin.class'
+          unzip -p "$jar_file" plugin.yml | grep -Fq 'main: dev.youtubelive.YouTubeLivePlugin'
+          printf 'Verified artifact: %s\n' "$jar_file"
+
+      - name: Upload plugin artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YouTubeLive-jar
+          path: target/YouTubeLive-*.jar
+          if-no-files-found: error
+          retention-days: 14

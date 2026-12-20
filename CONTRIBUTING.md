@@ -1,6 +1,6 @@
-# Contributing to YouTubeLive
+# Contributing to StreamSync
 
-Thanks for helping improve YouTubeLive.
+Thanks for helping improve StreamSync.
 
 ## Before making changes
 
@@ -19,15 +19,15 @@ Requirements:
 Build locally:
 
 ```bash
-mvn --batch-mode clean package
+mvn --batch-mode clean test package
 ```
 
-GitHub Actions compiles and verifies the packaged plugin JAR (`plugin.yml` and entrypoint class) on pushes to `main`, pull requests, and manual dispatches.
+GitHub Actions compiles, runs the JUnit 5 test suite, and verifies the packaged plugin JAR (`plugin.yml` and `dev/streamsync/StreamSyncPlugin.class`) on pushes to `main`, pull requests, and manual dispatches.
 
 ## Pull request checklist
 
 - [ ] Describe the issue and player/admin behavior change clearly.
 - [ ] Keep command usage, permissions, and PlaceholderAPI placeholders updated in `README.md`.
-- [ ] Verify `/live reload` cleans up scheduled reminder tasks without leaking duplicate timers.
+- [ ] Verify `/streamsync reload` cleans up scheduled reminder tasks without leaking duplicate timers.
 - [ ] Test both with and without `LuckPerms` and `PlaceholderAPI` installed.
 - [ ] Never commit server configs containing private player data or webhook tokens.

@@ -1,7 +1,7 @@
 # =====================================================================
-#  YouTubeLive - configuration
+#  StreamSync - configuration
 #  All text uses MiniMessage: https://docs.advntr.dev/minimessage/format.html
-#  Hex colors: <#FF0000>text</#FF0000>   Gradients: <gradient:#FF0000:#FF8800>text</gradient>
+#  Hex colors: <#FF3B3B>text</#FF3B3B>   Gradients: <gradient:#ff3b3b:#ff7b00>text</gradient>
 #
 #  Placeholders available in messages:
 #    <prefix>  -> the prefix below
@@ -9,15 +9,17 @@
 #    <player>  -> streamer display name (inserted as plain text, never parsed)
 #    <url>     -> the stream URL (live) or channel URL (offline), clickable
 #    <link>    -> the clickable button from "chat-link" (ClickEvent.openUrl + HoverEvent.showText)
+#    <title>   -> current stream title (inserted as plain text, empty if unknown)
+#    <uptime>  -> formatted stream uptime (e.g. 45s, 12m, 1h 23m)
 # =====================================================================
 
-prefix: "<dark_gray>[<red>YouTube</red><white>Live</white>]</dark_gray> "
+prefix: "<#FF3B3B><bold>StreamSync</bold></#FF3B3B> <dark_gray>»</dark_gray> "
 
 tag:
-  # Shown while a streamer is live. Returned by %youtubelive_tag% (empty string when offline).
+  # Shown while a streamer is live. Returned by %streamsync_tag% (empty string when offline).
   # Leading space keeps it cleanly separated after the player name as a suffix (tabsuffix / tagsuffix).
-  text: " <#FF0000>[</#FF0000><white>LIVE on YT</white><#FF0000>]</#FF0000>"
-  # Output format of %youtubelive_tag%:
+  text: " <#FF3B3B>[</#FF3B3B><white>LIVE</white><#FF3B3B>]</#FF3B3B>"
+  # Output format of %streamsync_tag%:
   #   LEGACY_AMPERSAND -> &c / &#RRGGBB (recommended for TAB and most chat plugins)
   #   LEGACY_SECTION   -> §c / §x§R§R§G§G§B§B
   #   MINIMESSAGE      -> raw MiniMessage string
@@ -26,7 +28,7 @@ tag:
 
 # ---------------------------------------------------------------------
 #  Automatic YouTube live detection (NO API key, NO quota usage).
-#  The plugin fetches https://www.youtube.com/@handle/live asynchronously.
+#  StreamSync fetches https://www.youtube.com/@handle/live asynchronously.
 # ---------------------------------------------------------------------
 check-interval-seconds: 60
 
@@ -42,10 +44,14 @@ detection:
   accept-language: "en-US,en;q=0.9"
   # Skips the EU cookie consent wall so YouTube returns the full page.
   consent-cookie: "CONSENT=YES+cb.20210328-17-p0.en+FX+999; SOCS=CAI"
+  # Max exponential backoff in seconds on repeated HTTP 429 / errors (60..3600).
+  max-backoff-seconds: 600
+  # Max HTTP response body bytes read per live check (65536..16777216).
+  max-body-bytes: 4194304
   debug: false
 
 # ---------------------------------------------------------------------
-#  Manual mode (/live <display_name> [stream_url])
+#  Manual mode (/streamsync <display_name> [stream_url])
 # ---------------------------------------------------------------------
 # If true, a manual live session ends when the streamer leaves and does not return within the grace period.
 auto-off-on-quit-manual: true
@@ -54,7 +60,7 @@ auto-off-on-quit-manual: true
 manual-mode-quit-grace-period-seconds: 300
 
 off-command:
-  # After "/live off" the auto-detector will NOT re-announce the broadcast that was running.
+  # After "/streamsync off" the auto-detector will NOT re-announce the broadcast that was running.
   # A NEW broadcast (different video) always triggers again, and suppression is cleared once YouTube reports offline.
   # 0 = suppress until that broadcast ends.  >0 = suppression additionally expires after this many minutes.
   suppress-cooldown-minutes: 0
@@ -66,7 +72,7 @@ announcements:
   start-enabled: true
   start-message:
     - ""
-    - "<#FF0000><bold>● LIVE</bold></#FF0000> <white><player></white> <gray>just went live on <#FF0000>YouTube</#FF0000>!</gray>"
+    - "<#FF3B3B><bold>● LIVE</bold></#FF3B3B> <white><player></white> <gray>just went live on <#FF3B3B>YouTube</#FF3B3B>!</gray>"
     - "<link> <dark_gray>|</dark_gray> <url>"
     - ""
   sound:
@@ -79,7 +85,7 @@ announcements:
   # Repeats while the streamer stays live (25 minutes = 25 * 60 * 20 ticks).
   reminder-interval-minutes: 25
   reminder-message:
-    - "<#FF0000>●</#FF0000> <white><player></white> <gray>is still</gray> <#FF0000><bold>LIVE</bold></#FF0000> <gray>on YouTube!</gray> <link>"
+    - "<#FF3B3B>●</#FF3B3B> <white><player></white> <gray>is still</gray> <#FF3B3B><bold>LIVE</bold></#FF3B3B> <gray>on YouTube!</gray> <link>"
 
   end-enabled: false
   end-message:
@@ -87,24 +93,26 @@ announcements:
 
 # Clickable button inserted as <link>
 chat-link:
-  live-text: "<#FF0000><bold>[▶ Watch Live]</bold></#FF0000>"
+  live-text: "<#FF3B3B><bold>[▶ Watch Live]</bold></#FF3B3B>"
   live-hover: "<gray>Click to watch <white><player></white> live on YouTube!</gray><newline><dark_gray><url></dark_gray>"
-  channel-text: "<#FF0000><bold>[▶ Visit Channel]</bold></#FF0000>"
+  channel-text: "<#FF3B3B><bold>[▶ Visit Channel]</bold></#FF3B3B>"
   channel-hover: "<gray>Click to open <white><player></white>'s YouTube channel</gray><newline><dark_gray><url></dark_gray>"
   # Style of the plain clickable <url> text
   url-style: "<#55AAFF><underlined>"
 
 # ---------------------------------------------------------------------
-#  Streamers GUI (/streams or /live gui)
+#  Streamers GUI (/streams or /streamsync gui)
 # ---------------------------------------------------------------------
 gui:
-  title: "<dark_gray>▶ </dark_gray><#FF0000>YouTube</#FF0000> <dark_gray>Streamers</dark_gray>"
+  title: "<gradient:#ff3b3b:#ff7b00><bold>StreamSync</bold></gradient> <dark_gray>•</dark_gray> <gray>Live</gray>"
   # 18, 27, 36, 45 or 54. The bottom row is used for navigation.
   size: 54
   filler-material: GRAY_STAINED_GLASS_PANE
-  live-name: "<#FF0000><bold><player></bold></#FF0000>"
+  live-name: "<#FF3B3B><bold><player></bold></#FF3B3B>"
   live-lore:
-    - "<#FF0000>● LIVE on YouTube</#FF0000>"
+    - "<#FF3B3B>● LIVE on YouTube</#FF3B3B>"
+    - "<gray><title></gray>"
+    - "<dark_gray>Uptime: <white><uptime></white></dark_gray>"
     - ""
     - "<yellow>Click to watch the live stream!</yellow>"
   offline-name: "<gray><player></gray>"
@@ -118,9 +126,9 @@ gui:
     - "<red>No YouTube channel linked yet.</red>"
   previous-page: "<yellow>« Previous page</yellow>"
   next-page: "<yellow>Next page »</yellow>"
-  info-name: "<white>YouTube Streamers</white>"
+  info-name: "<white>StreamSync Streamers</white>"
   info-lore:
-    - "<#FF0000><live></#FF0000> <gray>live now</gray>"
+    - "<#FF3B3B><live></#FF3B3B> <gray>live now</gray>"
     - "<white><total></white> <gray>registered</gray>"
     - "<gray>Page <white><page></white>/<white><pages></white></gray>"
   click-message-live: "<prefix><white><player></white> <gray>is live right now!</gray> <link>"
@@ -135,19 +143,35 @@ luckperms:
   # meta-suffix -> adds/removes a single suffix node on the user
   # meta-prefix -> adds/removes a single prefix node on the user
   mode: group
-  group: yt-live
+  group: streamsync_live
   # Creates the group (with the suffix/prefix below) on startup if it does not exist yet. Never overwrites an existing group.
   create-group-if-missing: true
   group-prefix: ""
   group-prefix-priority: 1000
-  group-suffix: " &c[&fLIVE on YT&c]"
+  group-suffix: " &c[&fLIVE&c]"
   group-suffix-priority: 1000
   # Used when mode = meta-prefix
-  prefix: "&c[LIVE on YT] &r"
+  prefix: "&c&lLIVE &f"
   prefix-priority: 1000
   # Used when mode = meta-suffix
-  suffix: " &c[&fLIVE on YT&c]"
+  suffix: " &c[&fLIVE&c]"
   suffix-priority: 1000
+
+# ---------------------------------------------------------------------
+#  Discord webhook notifications (optional, zero external dependencies)
+# ---------------------------------------------------------------------
+discord:
+  enabled: false
+  webhook-url: ""
+  username: "StreamSync"
+  avatar-url: ""
+  embed-color: "#FF3B3B"
+  announce-start: true
+  announce-end: false
+  start-title: "<player> is LIVE on YouTube!"
+  start-description: "<title>\n<url>"
+  end-title: "<player>'s YouTube stream ended"
+  end-description: "Streamed for <uptime>."
 
 # ---------------------------------------------------------------------
 #  Messages
@@ -156,18 +180,18 @@ messages:
   no-permission: "<prefix><red>You don't have permission to do that.</red>"
   players-only: "<prefix><red>Only players can use this command.</red>"
   help:
-    - "<prefix><white>YouTubeLive commands:</white>"
-    - "<gray>/live setchannel <url|@handle></gray> <dark_gray>-</dark_gray> <white>link your YouTube channel</white>"
-    - "<gray>/live <display_name> [stream_url]</gray> <dark_gray>-</dark_gray> <white>go live manually</white>"
-    - "<gray>/live off</gray> <dark_gray>-</dark_gray> <white>stop live mode</white>"
-    - "<gray>/streams</gray> <dark_gray>|</dark_gray> <gray>/live gui</gray> <dark_gray>-</dark_gray> <white>open the streamers GUI</white>"
-    - "<gray>/live reload</gray> <dark_gray>-</dark_gray> <white>reload config & data (admin)</white>"
-  setchannel-usage: "<prefix><red>Usage: /live setchannel <youtube_channel_url_or_@handle></red>"
+    - "<prefix><white>StreamSync commands:</white>"
+    - "<gray>/streamsync setchannel <url|@handle></gray> <dark_gray>-</dark_gray> <white>link your YouTube channel</white>"
+    - "<gray>/streamsync <display_name> [stream_url]</gray> <dark_gray>-</dark_gray> <white>go live manually</white>"
+    - "<gray>/streamsync off</gray> <dark_gray>-</dark_gray> <white>stop live mode</white>"
+    - "<gray>/streams</gray> <dark_gray>|</dark_gray> <gray>/streamsync gui</gray> <dark_gray>-</dark_gray> <white>open the streamers GUI</white>"
+    - "<gray>/streamsync reload</gray> <dark_gray>-</dark_gray> <white>reload config & data (admin)</white>"
+  setchannel-usage: "<prefix><red>Usage: /streamsync setchannel <youtube_channel_url_or_@handle></red>"
   invalid-channel: "<prefix><red>That is not a valid YouTube channel. Use e.g. <white>@YourHandle</white> or <white>https://www.youtube.com/channel/UC...</white></red>"
   channel-set: "<prefix><green>Your YouTube channel was linked:</green> <url> <gray>(live status is detected automatically)</gray>"
   invalid-url: "<prefix><red>The stream URL must be a valid youtube.com or youtu.be link.</red>"
   name-too-long: "<prefix><red>Display name is too long (max 32 characters).</red>"
-  no-url: "<prefix><red>No stream URL given and no channel linked. Use <white>/live setchannel <channel></white> first or add a URL.</red>"
+  no-url: "<prefix><red>No stream URL given and no channel linked. Use <white>/streamsync setchannel <channel></white> first or add a URL.</red>"
   live-started: "<prefix><green>You are now LIVE on YouTube!</green> <url>"
   live-updated: "<prefix><green>Your live info was updated (no new announcement was sent).</green>"
   live-off: "<prefix><yellow>Live mode turned off. Your live tag was removed.</yellow>"
@@ -176,4 +200,4 @@ messages:
   auto-detected: "<prefix><green>Your YouTube stream was detected automatically.</green> <url>"
   welcome-back: "<prefix><green>Welcome back! You are still live - nothing was interrupted.</green>"
   no-channel: "<prefix><red><player> has not linked a YouTube channel yet.</red>"
-  reloaded: "<prefix><green>YouTubeLive reloaded.</green>"
+  reloaded: "<prefix><green>StreamSync reloaded.</green>"

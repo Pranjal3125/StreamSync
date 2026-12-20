@@ -4,13 +4,13 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
-    <groupId>dev.youtubelive</groupId>
-    <artifactId>YouTubeLive</artifactId>
+    <groupId>dev.streamsync</groupId>
+    <artifactId>StreamSync</artifactId>
     <version>1.0.0</version>
     <packaging>jar</packaging>
 
-    <name>YouTubeLive</name>
-    <description>YouTube live-stream detection, announcements, GUI, LuckPerms and PlaceholderAPI integration for Paper 26.2 / 26.3</description>
+    <name>StreamSync</name>
+    <description>StreamSync — zero-quota YouTube live-stream detection, clickable announcements, streamer GUI, LuckPerms, PlaceholderAPI and Discord webhook integration for Paper 26.2 / 26.3</description>
 
     <properties>
         <!-- Paper 26.x requires Java 25 -->
@@ -55,6 +55,12 @@
             <artifactId>placeholderapi</artifactId>
             <version>${placeholderapi.version}</version>
             <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>5.11.4</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 
@@ -106,6 +112,11 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
                 <version>3.5.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.2</version>
             </plugin>
         </plugins>
     </build>

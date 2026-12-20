@@ -1,28 +1,31 @@
-name: YouTubeLive
+name: StreamSync
 version: '${project.version}'
-main: dev.youtubelive.YouTubeLivePlugin
+main: dev.streamsync.StreamSyncPlugin
 api-version: '26.2'
-description: YouTube live detection, clickable announcements, streamer GUI, LuckPerms + PlaceholderAPI (TAB) integration.
-authors: [YouTubeLive]
+description: StreamSync — zero-quota YouTube live detection, clickable announcements, streamer GUI, LuckPerms, PlaceholderAPI (TAB) and Discord webhook integration.
+authors: [StreamSync]
 website: https://www.youtube.com
 load: POSTWORLD
 softdepend: [LuckPerms, PlaceholderAPI]
 
 commands:
-  live:
-    description: Manage your YouTube live status.
-    usage: "/live <setchannel <url|@handle>|off|gui|reload|<display_name> [stream_url]>"
+  streamsync:
+    description: Manage your StreamSync live status and YouTube channel link.
+    usage: "/streamsync <setchannel <url|@handle>|off|gui|status [player]|admin <setchannel|off|remove|check>|reload|<display_name> [stream_url]>"
+    aliases: [ssync, live]
+    permission: streamsync.use
   streams:
-    description: Open the YouTube streamers GUI.
+    description: Open the StreamSync streamers GUI.
     usage: /streams
-    aliases: [ytstreams]
+    aliases: [ssstreams, livestreams]
+    permission: streamsync.use
 
 permissions:
-  youtubelive.use:
-    description: Link a YouTube channel and use /live, /live off.
+  streamsync.use:
+    description: Link a YouTube channel and use /streamsync, /streamsync off, /streamsync status, and /streams.
     default: op
-  youtubelive.admin:
-    description: Reload YouTubeLive.
+  streamsync.admin:
+    description: Reload StreamSync and run /streamsync status <player> and /streamsync admin commands.
     default: op
     children:
-      youtubelive.use: true
+      streamsync.use: true
